@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中越峴港風華5日全程五星酒店</title>
+  
+  <!-- 引入 Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- 引入 Babel 以便在瀏覽器中編譯 React JSX -->
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+  
+  <style>
+    /* 隱藏滾動條的輔助樣式 */
+    .scrollbar-hide::-webkit-scrollbar { display: none; }
+    .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React 程式碼區塊 -->
+  <script type="text/babel" data-type="module">
+    import React, { useState } from 'https://esm.sh/react@18';
+    import { createRoot } from 'https://esm.sh/react-dom@18/client';
+    import { 
+      Plane, MapPin, Utensils, BedDouble, Calendar, CheckCircle2, 
+      ChevronDown, ChevronUp, Camera, Coffee, Sparkles 
+    } from 'https://esm.sh/lucide-react@0.292.0';
+
+    // --- 資料區 ---
+    const tourInfo = {
+      title: "中越峴港風華5日全程五星酒店",
+      subtitle: "樹林區永慶不動產 專屬貴賓行程",
+      tags: ["無購物", "含簽證快速通關", "全程五星級", "海鮮饗宴"],
+      highlights: [
+        "巴拿山佛手金橋", "懷舊會安古鎮", "迦南島桶船探趣", "品味私房海鮮料理", "越式洗頭舒壓"
+      ]
+    };
+
+    const flights = [
+      { day: "第1天", flight: "華航 CI789", dep: "14:40", arr: "16:30", route: "桃園國際機場 ✈ 峴港" },
+      { day: "第5天", flight: "華航 CI790", dep: "17:30", arr: "21:30", route: "峴港 ✈ 桃園國際機場" }
+    ];
+
+    const features = [
+      {
+        icon: <Camera className="w-6 h-6 text-emerald-500" />,
+        title: "玩在峴港",
+        items: [
+          "90分鐘越式洗頭按摩，療癒之旅",
+          "世界文化遺產會安古鎮",
+          "最美海灣山茶半島、五行山探索",
+          "迦南竹籃船，水上生活浪漫",
+          "巴拿山法國山城，一票到底"
+        ]
+      },
+      {
+        icon: <Utensils className="w-6 h-6 text-amber-500" />,
+        title: "食在峴港",
+        items: [
+          "會安著名奶蓋咖啡",
+          "秘製私房奶油焗螃蟹佐法國麵包",
+          "尚青海鮮大拼盤、生猛海鮮塔",
+          "正宗韓式石板烤肉BBQ自助",
+          "會安古色古香地道越式自助餐"
+        ]
+      },
+      {
+        icon: <BedDouble className="w-6 h-6 text-blue-500" />,
+        title: "住的舒適",
+        items: [
+          "峴港福朋喜來登 (萬豪集團旗下)",
+          "峴港半島酒店 Peninsula Hotel",
+          "會安日出宮大飯店 (2023新開幕)",
+          "會安貝勒里夫水療渡假飯店"
+        ]
+      }
+    ];
+
+    const itinerary = [
+      {
+        day: 1,
+        title: "桃園國際機場 ✈ 峴港國際機場 - 會安市",
+        description: "抵達峴港國際機場，由專人為我們辦理落地簽證和快速通關後，直接前往餐廳享用道地海鮮大餐後前往住宿酒店。峴港是越南第四大城市，曾是占婆王國首都，蘊藏豐富古蹟。",
+        spots: ["會安 Hoi An：充滿歷史風情的古城，保留黃牆紅瓦建築與古燈籠，夜晚燈火璀璨如詩如畫。"],
+        meals: { breakfast: "X", lunch: "機上餐飲", dinner: "尚青ㄟ~豐盛海鮮大拼盤 (加贈每人啤酒或可樂每人一瓶 USD15)" },
+        hotel: "會安貝勒里夫水療渡假飯店 或 會安日出宮大飯店 或同級",
+        image: "https://images.unsplash.com/photo-1559592413-7cec4d0cae2b?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        day: 2,
+        title: "迦南島水上人家 - 傳統竹桶船 - 會安古鎮 - 祈福水燈",
+        description: "體驗越南傳統竹籃船，享用豐盛螃蟹火鍋餐。下午前往世界文化遺產會安古鎮，體驗越南秋盆河放水燈祈願習俗。",
+        spots: [
+          "迦南島：搭乘傳統竹桶船及體驗樂釣螃蟹趣，觀賞船夫特技竹籃船旋轉舞。",
+          "會安古鎮 (5門票景點)：福建會館、廣東會館、日本橋、馮興古宅、沙黃博物館。"
+        ],
+        meals: { breakfast: "飯店內自助式早餐", lunch: "秘製私房菜~奶油螃蟹胡椒蝦風味餐+每桌一條清蒸海上鮮 (USD18)", dinner: "會安古宅庭院自助餐 (USD12)" },
+        hotel: "會安貝勒里夫水療渡假飯店 或 會安日出宮大飯店 或同級",
+        image: "https://images.unsplash.com/photo-1588668214407-6ea9a6d8c272?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        day: 3,
+        title: "越式洗頭+按摩90分鐘 - 粉紅大教堂 - APEC廣場 - 龍橋夜景",
+        description: "偷得浮生半日閒，特別安排著名的越式洗頭+按摩。隨後進行市區觀光，感受峴港迷人的城市風光與百萬夜景。",
+        spots: [
+          "越式洗頭 + 按摩 90分：芬香清涼小黃瓜敷面、全套洗頭、挖耳、洗腳等 (不參加可退 NTD500)。",
+          "粉紅大教堂：耶穌聖心主教座堂，浪漫打卡網點。",
+          "APEC 公園 & 龍橋夜景：車遊韓江看峴港地標龍橋。"
+        ],
+        meals: { breakfast: "飯店內自助式早餐", lunch: "正宗港式風味~東林粵式烤鴨餐 (USD12)", dinner: "正宗韓式石板烤肉BBQ自助，升等生啤酒+軟飲無限暢飲 (USD15)" },
+        hotel: "峴港福朋喜來登 或 峴港半島酒店 或同級",
+        image: "https://images.unsplash.com/photo-1600861194942-f883de0dfe96?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        day: 4,
+        title: "巴拿山法國山城 (一票到底) - 佛手金橋 - 創意海鮮饗宴",
+        description: "全日歡樂巴拿山城一日遊。搭乘金氏紀錄纜車，漫步雲端上的美景。",
+        spots: [
+          "佛手金橋 Golden Bridge：150公尺長的金色環形步道，被兩隻石雕大手托著。",
+          "高空纜車：兩項金氏世界紀錄的單軌登山纜車。",
+          "法國村 French Village：浪漫歐風建築，百年歷史酒窖與愛情花園。",
+          "夢想樂園 FANTASY PARK：室內主題樂園一票到底。"
+        ],
+        meals: { breakfast: "飯店內自助式早餐", lunch: "巴拿山自助餐 (USD12)", dinner: "峴港創意海鮮饗宴~加碼肥美螃蟹及生猛海鮮塔無限暢吃 (USD25)" },
+        hotel: "峴港福朋喜來登 或 峴港半島酒店 或同級",
+        image: "https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=800&q=80"
+      },
+      {
+        day: 5,
+        title: "山茶半島、靈應寺 - 峴港機場 ✈ 桃園國際機場",
+        description: "前往峴港山茶半島望海觀音靈應寺祈福，遠眺峴港美麗海岸，最後帶著美好回憶搭機返回溫暖的家。",
+        spots: [
+          "山茶半島、靈應寺：高68公尺的望海觀音像，終年香火繚繞，護佑黎民百姓。"
+        ],
+        meals: { breakfast: "飯店內自助式早餐", lunch: "秘製乳豬龍蝦餐 (加贈每人啤酒或可樂一瓶 USD15)", dinner: "機上餐飲" },
+        hotel: "溫暖的家",
+        image: "https://images.unsplash.com/photo-1596557608930-1b777a8a07c9?auto=format&fit=crop&w=800&q=80"
+      }
+    ];
+
+    // --- 元件區 ---
+    function App() {
+      const [activeDay, setActiveDay] = useState(1);
+      const currentDayData = itinerary.find(d => d.day === activeDay) || itinerary[0];
+
+      return (
+        <div className="min-h-screen bg-gray-50 font-sans text-gray-800">
+          
+          {/* 英雄區塊 (Hero Section) */}
+          <div className="relative h-[60vh] md:h-[80vh] flex items-center justify-center overflow-hidden">
+            <div className="absolute inset-0">
+              <img 
+                src="https://images.unsplash.com/photo-1583417319070-4a69db38a482?auto=format&fit=crop&w=1920&q=80" 
+                alt="Danang Golden Bridge" 
+                className="w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-b from-black/60 via-black/40 to-black/70"></div>
+            </div>
+            
+            <div className="relative z-10 text-center px-4 max-w-4xl mx-auto">
+              <p className="text-amber-400 font-semibold tracking-wider mb-3 md:mb-5 text-sm md:text-lg flex items-center justify-center gap-2">
+                <Sparkles className="w-5 h-5" /> {tourInfo.subtitle}
+              </p>
+              <h1 className="text-4xl md:text-6xl font-bold text-white mb-6 leading-tight">
+                {tourInfo.title.split('5日')[0]} <br/> <span className="text-3xl md:text-5xl text-emerald-300">5日奢華假期</span>
+              </h1>
+              
+              <div className="flex flex-wrap justify-center gap-3 mb-8">
+                {tourInfo.tags.map((tag, idx) => (
+                  <span key={idx} className="bg-white/20 backdrop-blur-md border border-white/40 text-white px-4 py-1.5 rounded-full text-sm font-medium">
+                    {tag}
+                  </span>
+                ))}
+              </div>
+              
+              <p className="text-gray-200 text-lg md:text-xl font-light">
+                {tourInfo.highlights.join(' • ')}
+              </p>
+            </div>
+          </div>
+
+          <div className="max-w-6xl mx-auto px-4 py-12 space-y-16">
+            
+            {/* 航班資訊 */}
+            <section>
+              <div className="flex items-center gap-3 mb-6 border-b pb-2 border-gray-200">
+                <Plane className="w-7 h-7 text-emerald-600" />
+                <h2 className="text-2xl font-bold text-gray-800">航班參考</h2>
+              </div>
+              <div className="grid md:grid-cols-2 gap-4">
+                {flights.map((f, idx) => (
+                  <div key={idx} className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 flex items-center gap-6 hover:shadow-md transition">
+                    <div className="bg-emerald-50 text-emerald-700 p-4 rounded-lg font-bold text-xl text-center min-w-[80px]">
+                      {f.day}
+                    </div>
+                    <div>
+                      <p className="text-gray-500 text-sm font-medium mb-1">{f.flight}</p>
+                      <p className="font-bold text-lg text-gray-800">{f.route}</p>
+                      <p className="text-emerald-600 font-mono text-lg mt-1">{f.dep} - {f.arr}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 行程亮點 */}
+            <section>
+              <div className="text-center mb-10">
+                <h2 className="text-3xl font-bold text-gray-800 mb-4">精選亮點</h2>
+                <p className="text-gray-500">精心策劃，帶給您最豐富的感官饗宴</p>
+              </div>
+              <div className="grid md:grid-cols-3 gap-8">
+                {features.map((feature, idx) => (
+                  <div key={idx} className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 hover:-translate-y-1 transition duration-300">
+                    <div className="w-14 h-14 bg-gray-50 rounded-xl flex items-center justify-center mb-6">
+                      {feature.icon}
+                    </div>
+                    <h3 className="text-xl font-bold text-gray-800 mb-4">{feature.title}</h3>
+                    <ul className="space-y-3">
+                      {feature.items.map((item, i) => (
+                        <li key={i} className="flex items-start gap-2 text-gray-600">
+                          <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            {/* 每日行程 (標籤頁點選風格) */}
+            <section>
+              <div className="flex items-center gap-3 mb-8 border-b pb-2 border-gray-200">
+                <Calendar className="w-7 h-7 text-emerald-600" />
+                <h2 className="text-2xl font-bold text-gray-800">詳細每日行程</h2>
+              </div>
+              
+              {/* 天數切換導覽列 (Tabs) */}
+              <div className="flex overflow-x-auto gap-3 pb-4 mb-4 scrollbar-hide">
+                {itinerary.map((day) => (
+                  <button
+                    key={day.day}
+                    onClick={() => setActiveDay(day.day)}
+                    className={`flex-shrink-0 px-6 py-3 rounded-xl font-bold text-lg transition-all duration-300 flex items-center gap-2 border-2 
+                      ${activeDay === day.day 
+                        ? 'bg-emerald-600 text-white border-emerald-600 shadow-md transform -translate-y-1' 
+                        : 'bg-white text-emerald-700 border-emerald-100 hover:border-emerald-300 hover:bg-emerald-50'
+                      }`}
+                  >
+                    第 {day.day} 天
+                  </button>
+                ))}
+              </div>
+
+              {/* 單日內容展示區 */}
+              <div key={activeDay} className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-[fadeIn_0.5s_ease-in-out]">
+                {/* 卡片標題區 */}
+                <div className="bg-emerald-50 px-6 py-5 border-b border-gray-100 flex flex-col md:flex-row md:items-center gap-4">
+                  <div className="w-12 h-12 bg-emerald-600 rounded-full flex items-center justify-center text-white font-bold text-xl shrink-0">
+                    D{currentDayData.day}
+                  </div>
+                  <h3 className="text-xl md:text-2xl font-bold text-emerald-800">
+                    {currentDayData.title}
+                  </h3>
+                </div>
+
+                {/* 卡片內容區 */}
+                <div className="p-6">
+                  <div className="grid lg:grid-cols-12 gap-8">
+                    {/* 左側：文字描述與景點 */}
+                    <div className="lg:col-span-7 space-y-6">
+                      <p className="text-gray-600 leading-relaxed text-lg">
+                        {currentDayData.description}
+                      </p>
+                      
+                      <div className="bg-gray-50/50 rounded-xl p-5 border border-gray-100">
+                        <h4 className="font-bold text-gray-800 flex items-center gap-2 mb-4 text-lg">
+                          <MapPin className="w-5 h-5 text-emerald-500" /> 重點景點
+                        </h4>
+                        <ul className="space-y-4">
+                          {currentDayData.spots.map((spot, i) => {
+                            const [name, desc] = spot.split('：');
+                            return (
+                              <li key={i} className="flex items-start gap-3">
+                                <div className="mt-1.5 w-2.5 h-2.5 rounded-full bg-emerald-400 shrink-0"></div>
+                                <p className="text-gray-700 leading-relaxed">
+                                  <span className="font-bold text-gray-900 text-lg">{name}</span>
+                                  {desc ? `：${desc}` : ''}
+                                </p>
+                              </li>
+                            );
+                          })}
+                        </ul>
+                      </div>
+                    </div>
+
+                    {/* 右側：圖片與餐宿資訊 */}
+                    <div className="lg:col-span-5 flex flex-col gap-5">
+                      {/* 圖片 */}
+                      <div className="rounded-xl overflow-hidden h-48 lg:h-60 shadow-sm">
+                        <img src={currentDayData.image} alt={currentDayData.title} className="w-full h-full object-cover hover:scale-105 transition-transform duration-700" />
+                      </div>
+                      
+                      {/* 餐宿資訊框 */}
+                      <div className="bg-emerald-50/80 rounded-xl p-5 space-y-4 flex-grow border border-emerald-100">
+                        <div>
+                          <h4 className="font-bold text-emerald-800 flex items-center gap-2 mb-3">
+                            <Utensils className="w-5 h-5" /> 餐食安排
+                          </h4>
+                          <div className="space-y-3 text-gray-700 bg-white p-4 rounded-lg border border-emerald-50 shadow-sm">
+                            <p className="flex items-start"><span className="font-bold w-12 shrink-0 text-emerald-700">早餐</span> <span className="flex-1">{currentDayData.meals.breakfast}</span></p>
+                            <div className="h-px w-full bg-gray-100"></div>
+                            <p className="flex items-start"><span className="font-bold w-12 shrink-0 text-emerald-700">午餐</span> <span className="flex-1">{currentDayData.meals.lunch}</span></p>
+                            <div className="h-px w-full bg-gray-100"></div>
+                            <p className="flex items-start"><span className="font-bold w-12 shrink-0 text-emerald-700">晚餐</span> <span className="flex-1">{currentDayData.meals.dinner}</span></p>
+                          </div>
+                        </div>
+                        
+                        <div className="pt-2">
+                          <h4 className="font-bold text-emerald-800 flex items-center gap-2 mb-2">
+                            <BedDouble className="w-5 h-5" /> 住宿
+                          </h4>
+                          <p className="text-emerald-900 font-bold bg-white p-4 rounded-lg border border-emerald-50 shadow-sm">
+                            {currentDayData.hotel}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          {/* 頁尾 */}
+          <footer className="bg-gray-900 text-gray-400 py-12 text-center">
+            <div className="max-w-6xl mx-auto px-4">
+              <h2 className="text-2xl font-bold text-white mb-4">樹林區永慶不動產 專屬貴賓行程</h2>
+              <p className="mb-6">期待為您帶來充滿文化感性與奢華享受的中越發「峴」之旅</p>
+              <div className="inline-block border border-gray-700 rounded-lg px-6 py-3">
+                <p className="text-sm">※ 行程順序可能因當地交通或氣候進行微調，以實際安排為準 ※</p>
+              </div>
+            </div>
+          </footer>
+        </div>
+      );
+    }
+
+    // 渲染應用程式
+    const root = createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
